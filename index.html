@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worship Archive</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  --cream: #faf6ef;
+  --warm: #f0e9d9;
+  --paper: #e8dfc8;
+  --ink: #1a1208;
+  --ink2: #3d2e0e;
+  --brown: #7a5c2e;
+  --brown-light: #b8955a;
+  --accent: #c1440e;
+  --accent2: #2c6e49;
+  --shadow: rgba(26,18,8,0.15);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: repeating-linear-gradient(
+    transparent 0px, transparent 17px,
+    rgba(122,92,46,0.07) 17px, rgba(122,92,46,0.07) 18px
+  );
+  background-size: 100% 90px;
+  pointer-events: none; z-index: 0;
+}
+
+/* HEADER */
+header {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--ink); color: var(--cream);
+  padding: 0 2rem;
+  display: flex; align-items: center; height: 64px; gap: 2rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.brand-title { font-family: var(--serif); font-size: 1.45rem; color: var(--brown-light); letter-spacing: 2px; flex-shrink: 0; font-weight: 600; }
+.brand-sub { font-size: 0.6rem; color: rgba(250,246,239,0.35); letter-spacing: 3px; text-transform: uppercase; flex-shrink: 0; }
+nav { display: flex; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; }
+nav button { background: transparent; border: none; color: rgba(250,246,239,0.6); padding: 0.5rem 1.1rem; font-size: 0.78rem; font-family: var(--sans); cursor: pointer; transition: all 0.2s; }
+nav button.active { background: var(--brown-light); color: var(--ink); font-weight: 700; }
+nav button:hover:not(.active) { background: rgba(255,255,255,0.08); color: var(--cream); }
+.header-stats { margin-left: auto; display: flex; gap: 1.5rem; align-items: center; }
+.stat { text-align: center; }
+.stat-num { font-family: var(--serif); font-size: 1.1rem; color: var(--brown-light); line-height: 1; }
+.stat-lbl { font-size: 0.6rem; color: rgba(250,246,239,0.4); text-transform: uppercase; letter-spacing: 1px; margin-top: 1px; }
+
+/* MAIN */
+main { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 2rem; }
+.page { display: none; }
+.page.active { display: block; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes expandDown { from { opacity:0; max-height:0; } to { opacity:1; max-height:1000px; } }
+
+/* UPLOAD */
+.upload-zone {
+  border: 2px dashed var(--paper); border-radius: 16px; padding: 3rem 2rem;
+  text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(240,233,217,0.3);
+}
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--brown-light); background: rgba(184,149,90,0.08); }
+.upload-icon { font-size: 3rem; margin-bottom: 0.75rem; display: block; opacity: 0.55; }
+.upload-title { font-family: var(--serif); font-size: 1.3rem; color: var(--ink2); margin-bottom: 0.4rem; }
+.upload-sub { font-size: 0.8rem; color: var(--brown); margin-bottom: 1.25rem; }
+.upload-formats { display: flex; justify-content: center; gap: 0.5rem; }
+.fmt-badge { background: var(--ink); color: var(--brown-light); font-size: 0.65rem; padding: 0.2rem 0.65rem; border-radius: 100px; font-weight: 700; letter-spacing: 1px; }
+#fileInput { display: none; }
+
+.upload-form { display: none; background: var(--warm); border: 1px solid var(--paper); border-radius: 16px; padding: 2rem; margin-top: 1.5rem; }
+.upload-form.visible { display: block; animation: fadeUp 0.3s ease; }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-field.full { grid-column: span 2; }
+.form-field.third { grid-column: span 1; }
+
+.form-field label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--brown); font-weight: 700; }
+
+.form-field input, .form-field select, .form-field textarea {
+  background: var(--cream); border: 1px solid var(--paper); border-radius: 8px;
+  padding: 0.6rem 0.8rem; font-family: var(--sans); font-size: 0.85rem;
+  color: var(--ink); outline: none; transition: border-color 0.2s;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--brown-light); }
+.form-field select option { background: var(--cream); }
+.form-field textarea { min-height: 64px; resize: vertical; }
+
+/* Key select — musical keys displayed nicely */
+.key-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem;
+}
+.key-btn {
+  padding: 0.4rem 0.2rem; border-radius: 6px;
+  border: 1px solid var(--paper); background: var(--cream);
+  font-family: var(--sans); font-size: 0.72rem; color: var(--ink2);
+  cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.key-btn:hover { border-color: var(--brown-light); }
+.key-btn.selected { background: var(--ink); color: var(--brown-light); border-color: var(--ink); font-weight: 700; }
+.key-btn.minor { color: var(--brown); }
+.key-selected-display {
+  font-size: 0.82rem; color: var(--ink); padding: 0.25rem 0;
+}
+
+/* BPM */
+.bpm-wrap { display: flex; align-items: center; gap: 0.6rem; }
+.bpm-wrap input[type="range"] { flex: 1; accent-color: var(--brown-light); }
+.bpm-val { font-family: var(--serif); font-size: 1rem; color: var(--brown-light); min-width: 52px; text-align: right; }
+.bpm-label { font-size: 0.68rem; color: var(--brown); margin-top: 0.2rem; }
+
+/* Tags */
+.tags-input-wrap {
+  display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+  background: var(--cream); border: 1px solid var(--paper); border-radius: 8px;
+  padding: 0.4rem 0.6rem; min-height: 40px; cursor: text; transition: border-color 0.2s;
+}
+.tags-input-wrap:focus-within { border-color: var(--brown-light); }
+.tag-chip { background: var(--ink); color: var(--cream); font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 100px; display: flex; align-items: center; gap: 0.3rem; }
+.tag-chip button { background: none; border: none; color: rgba(255,255,255,0.5); cursor: pointer; font-size: 0.7rem; padding: 0; }
+.tag-chip button:hover { color: #ff8a8a; }
+.tags-input-wrap input { border: none; background: transparent; font-family: var(--sans); font-size: 0.8rem; color: var(--ink); outline: none; min-width: 100px; flex: 1; }
+
+.tag-hint { font-size: 0.68rem; color: var(--brown); margin-top: 0.25rem; }
+
+/* File preview */
+.file-preview { display: flex; align-items: center; gap: 1rem; background: var(--cream); border: 1px solid var(--paper); border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1rem; }
+.file-thumb-preview { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.file-thumb-icon { width: 56px; height: 56px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+.file-name { font-size: 0.85rem; font-weight: 500; }
+.file-size { font-size: 0.72rem; color: var(--brown); margin-top: 2px; }
+
+.btn-row { display: flex; gap: 0.75rem; justify-content: flex-end; }
+.btn { padding: 0.65rem 1.5rem; border-radius: 8px; font-family: var(--sans); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+.btn-primary { background: var(--ink); color: var(--brown-light); }
+.btn-primary:hover { background: var(--ink2); transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--brown); border: 1px solid var(--paper); }
+.btn-ghost:hover { background: var(--paper); }
+
+.section-title { font-family: var(--serif); font-size: 1.15rem; color: var(--ink2); margin-bottom: 1rem; margin-top: 2rem; display: flex; align-items: center; gap: 0.75rem; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--paper); }
+
+/* LIBRARY */
+.search-area { margin-bottom: 1.5rem; }
+.search-input-wrap { position: relative; margin-bottom: 0.85rem; }
+.search-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--brown); pointer-events: none; }
+.search-input-wrap input { width: 100%; background: var(--warm); border: 1px solid var(--paper); border-radius: 10px; padding: 0.75rem 0.9rem 0.75rem 2.5rem; font-family: var(--sans); font-size: 0.9rem; color: var(--ink); outline: none; transition: border-color 0.2s; }
+.search-input-wrap input:focus { border-color: var(--brown-light); }
+
+.tag-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.tag-filter-label { font-size: 0.68rem; color: var(--brown); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-right: 0.2rem; flex-shrink: 0; }
+.tag-filter-chip { padding: 0.25rem 0.75rem; border-radius: 100px; font-size: 0.72rem; cursor: pointer; background: var(--warm); border: 1px solid var(--paper); color: var(--brown); transition: all 0.18s; font-family: var(--sans); }
+.tag-filter-chip:hover { border-color: var(--brown-light); color: var(--ink); }
+.tag-filter-chip.active { background: var(--ink); color: var(--brown-light); border-color: var(--ink); }
+.result-count { font-size: 0.75rem; color: var(--brown); margin-top: 0.75rem; }
+
+/* ============================
+   GROUPED CARD (main new UI)
+   ============================ */
+.music-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+
+/* Grouped card — collapsed state */
+.group-card {
+  background: var(--warm); border: 1px solid var(--paper);
+  border-radius: 14px; overflow: hidden;
+  transition: box-shadow 0.25s, border-color 0.25s;
+  animation: fadeUp 0.3s ease;
+}
+.group-card:hover { border-color: var(--brown-light); box-shadow: 0 8px 28px var(--shadow); }
+.group-card.expanded { border-color: var(--brown-light); box-shadow: 0 8px 28px var(--shadow); }
+
+/* Thumb */
+.group-thumb {
+  height: 130px; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.group-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.group-card:hover .group-thumb img { transform: scale(1.04); }
+.group-thumb-default {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.8rem;
+}
+.group-thumb-default::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0, transparent 14px, rgba(122,92,46,0.1) 14px, rgba(122,92,46,0.1) 15px); }
+.thumb-pdf { background: linear-gradient(135deg, #fff5f0, #ffe4d6); }
+
+/* Variant count badge on thumb */
+.variant-badge {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: var(--ink); color: var(--brown-light);
+  font-size: 0.6rem; font-weight: 700; padding: 0.2rem 0.5rem;
+  border-radius: 100px; letter-spacing: 0.5px;
+  opacity: 0.9;
+}
+
+/* Card header (title + arrow) */
+.group-header {
+  padding: 0.85rem 0.85rem 0.6rem;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.group-title { font-family: var(--serif); font-size: 0.95rem; font-weight: 700; line-height: 1.3; flex: 1; }
+.group-arrow {
+  font-size: 0.8rem; color: var(--brown); transition: transform 0.25s;
+  margin-left: 0.4rem; margin-top: 2px; flex-shrink: 0;
+}
+.group-card.expanded .group-arrow { transform: rotate(180deg); }
+
+/* Collapsed: show key chips row */
+.group-keys-row {
+  display: flex; gap: 0.35rem; flex-wrap: wrap;
+  padding: 0 0.85rem 0.6rem;
+}
+.key-chip {
+  padding: 0.18rem 0.55rem; border-radius: 100px;
+  font-size: 0.65rem; font-weight: 700;
+  background: rgba(26,18,8,0.07); color: var(--brown);
+  border: 1px solid var(--paper);
+  font-family: var(--sans);
+}
+.key-chip.has-bpm { font-size: 0.6rem; }
+
+/* Tags row in collapsed */
+.group-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0 0.85rem 0.75rem; }
+.card-tag { font-size: 0.62rem; background: var(--paper); color: var(--brown); padding: 0.12rem 0.45rem; border-radius: 4px; cursor: pointer; transition: all 0.15s; }
+.card-tag:hover { background: var(--ink); color: var(--cream); }
+.card-tag.tag-active { background: var(--ink); color: var(--brown-light); }
+
+/* Collapsed actions */
+.group-actions { display: flex; gap: 0.4rem; padding: 0.5rem 0.85rem 0.85rem; }
+.card-btn { flex: 1; background: none; border: 1px solid var(--paper); border-radius: 6px; padding: 0.35rem; font-size: 0.68rem; cursor: pointer; color: var(--brown); transition: all 0.2s; text-align: center; font-family: var(--sans); }
+.card-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.card-btn.in-set { background: var(--accent2); color: white; border-color: var(--accent2); }
+.card-btn.in-set:hover { opacity: 0.85; }
+
+/* ============================
+   EXPANDED VARIANT LIST
+   ============================ */
+.variant-list {
+  border-top: 1px solid var(--paper);
+  overflow: hidden;
+  animation: expandDown 0.3s ease;
+}
+
+.variant-item {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid rgba(232,223,200,0.6);
+  transition: background 0.15s; cursor: pointer;
+}
+.variant-item:last-child { border-bottom: none; }
+.variant-item:hover { background: rgba(184,149,90,0.08); }
+
+.variant-thumb-wrap {
+  width: 42px; height: 42px; border-radius: 7px; overflow: hidden;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.variant-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+.variant-info { flex: 1; min-width: 0; }
+.variant-key {
+  font-family: var(--serif); font-size: 1rem; color: var(--ink); font-weight: 700; display: flex; align-items: center; gap: 0.4rem;
+}
+.variant-bpm { font-size: 0.68rem; color: var(--brown); background: var(--paper); padding: 0.1rem 0.4rem; border-radius: 4px; }
+.variant-tags { font-size: 0.68rem; color: var(--brown); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.variant-note { font-size: 0.68rem; color: var(--brown); margin-top: 1px; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.variant-add-btn {
+  background: none; border: 1px solid var(--paper); border-radius: 6px;
+  padding: 0.28rem 0.55rem; font-size: 0.65rem; cursor: pointer;
+  color: var(--brown); transition: all 0.2s; white-space: nowrap;
+  font-family: var(--sans); flex-shrink: 0;
+}
+.variant-add-btn:hover { background: var(--accent2); color: white; border-color: var(--accent2); }
+.variant-add-btn.in-set { background: var(--accent2); color: white; border-color: var(--accent2); }
+
+/* Download buttons */
+.variant-dl-btn {
+  background: none; border: 1px solid var(--paper); border-radius: 6px;
+  padding: 0.28rem 0.6rem; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; color: var(--brown); transition: all 0.2s;
+  font-family: var(--sans); flex-shrink: 0; line-height: 1;
+}
+.variant-dl-btn:hover { background: var(--ink); color: var(--brown-light); border-color: var(--ink); }
+
+.dl-all-btn {
+  background: var(--brown-light); color: var(--ink); border: none;
+  border-radius: 8px; padding: 0.45rem 1rem; font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; font-family: var(--sans);
+  transition: all 0.2s; letter-spacing: 0.3px;
+}
+.dl-all-btn:hover { background: var(--brown); color: var(--cream); transform: translateY(-1px); }
+.dl-all-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ============================
+   SCORE VIEWER (fullscreen)
+   ============================ */
+.viewer-overlay {
+  position: fixed; inset: 0; background: rgba(10,7,4,0.96);
+  z-index: 800; display: none; flex-direction: column;
+}
+.viewer-overlay.open { display: flex; }
+.viewer-toolbar {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.75rem 1.25rem; background: var(--ink); flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.viewer-title { font-family: var(--serif); font-size: 1.05rem; color: var(--brown-light); flex: 1; }
+.viewer-meta { font-size: 0.72rem; color: rgba(250,246,239,0.4); }
+.viewer-close {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  color: var(--cream); border-radius: 8px; padding: 0.4rem 0.9rem;
+  font-size: 0.78rem; cursor: pointer; font-family: var(--sans); transition: all 0.2s;
+}
+.viewer-close:hover { background: rgba(255,255,255,0.18); }
+.viewer-dl-btn {
+  background: var(--brown-light); color: var(--ink); border: none;
+  border-radius: 8px; padding: 0.4rem 0.9rem; font-size: 0.78rem;
+  font-weight: 700; cursor: pointer; font-family: var(--sans); transition: all 0.2s;
+}
+.viewer-dl-btn:hover { background: var(--brown); color: var(--cream); }
+.viewer-body {
+  flex: 1; overflow: auto; display: flex; align-items: flex-start;
+  justify-content: center; padding: 1.5rem;
+  background: #ffffff;
+}
+.viewer-body img {
+  max-width: 100%; max-height: none;
+  border-radius: 6px; box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  display: block;
+}
+.viewer-body iframe {
+  width: min(900px, 100%); height: calc(100vh - 80px);
+  border: none; border-radius: 6px;
+}
+.viewer-body .viewer-no-preview {
+  color: rgba(255,255,255,0.4); text-align: center; padding: 4rem;
+  font-family: var(--serif); font-size: 1.1rem;
+}
+
+/* ============================
+   PASSWORD SCREEN
+   ============================ */
+#pwScreen {
+  position: fixed; inset: 0; background: var(--ink);
+  z-index: 9000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1.5rem;
+}
+.pw-logo {
+  font-family: var(--serif); font-size: 2.8rem; color: var(--brown-light);
+  letter-spacing: 3px; text-align: center;
+}
+.pw-sub {
+  font-size: 0.65rem; letter-spacing: 4px; text-transform: uppercase;
+  color: rgba(184,149,90,0.45); margin-top: -1rem;
+}
+.pw-form { display: flex; flex-direction: column; gap: 0.75rem; width: min(320px, 88vw); margin-top: 0.5rem; }
+.pw-input {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px; padding: 0.9rem 1.2rem; font-family: var(--sans);
+  font-size: 0.9rem; color: var(--cream); outline: none; text-align: center;
+  letter-spacing: 2px; transition: border-color 0.2s;
+}
+.pw-input:focus { border-color: var(--brown-light); }
+.pw-input::placeholder { letter-spacing: 1px; color: rgba(255,255,255,0.2); font-size: 0.8rem; }
+.pw-btn {
+  background: var(--brown-light); color: var(--ink); border: none;
+  border-radius: 12px; padding: 0.9rem; font-family: var(--sans);
+  font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.pw-btn:hover { background: var(--brown); color: var(--cream); }
+.pw-error { font-size: 0.75rem; color: var(--accent); text-align: center; min-height: 1rem; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(26,18,8,0.6); backdrop-filter: blur(4px); z-index: 500; display: none; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--cream); border-radius: 16px; padding: 2rem; max-width: 480px; width: 90%; max-height: 88vh; overflow-y: auto; animation: fadeUp 0.3s ease; }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
+.modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--brown); }
+.modal-close:hover { color: var(--accent); }
+.detail-thumb { width: 100%; height: 180px; border-radius: 10px; overflow: hidden; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: center; position: relative; }
+.detail-thumb img { width: 100%; height: 100%; object-fit: contain; background: #f5f5f5; }
+.detail-thumb-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+.detail-thumb-icon::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0, transparent 16px, rgba(122,92,46,0.08) 16px, rgba(122,92,46,0.08) 17px); }
+/* Make modal form fields use same styling */
+.modal .form-field input, .modal .form-field textarea, .modal .form-field select {
+  background: var(--warm); border: 1px solid var(--paper); border-radius: 8px;
+  padding: 0.6rem 0.8rem; font-family: var(--sans); font-size: 0.85rem;
+  color: var(--ink); outline: none; transition: border-color 0.2s; width: 100%;
+}
+.modal .form-field input:focus, .modal .form-field textarea:focus { border-color: var(--brown-light); }
+.modal .form-field { display: flex; flex-direction: column; gap: 0.4rem; }
+.modal .form-field label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--brown); font-weight: 700; }
+.detail-row { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; align-items: flex-start; }
+.detail-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--brown); min-width: 48px; font-weight: 700; padding-top: 2px; flex-shrink: 0; }
+.detail-value { font-size: 0.85rem; flex: 1; }
+
+/* KEY highlight in modal */
+.modal-key-badge {
+  display: inline-block; background: var(--ink); color: var(--brown-light);
+  font-family: var(--serif); font-size: 1.2rem; padding: 0.3rem 1rem;
+  border-radius: 8px; margin-bottom: 1rem;
+}
+
+/* ===== SETLIST GRID (index view) ===== */
+.setlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; }
+
+.sl-card {
+  background: var(--warm); border: 1px solid var(--paper); border-radius: 14px;
+  overflow: hidden; cursor: pointer; transition: all 0.25s; animation: fadeUp 0.3s ease;
+  display: flex; flex-direction: column;
+}
+.sl-card:hover { border-color: var(--brown-light); box-shadow: 0 8px 28px var(--shadow); transform: translateY(-3px); }
+.sl-card-top { background: var(--ink); padding: 1.25rem 1.25rem 1rem; position: relative; min-height: 110px; display: flex; flex-direction: column; justify-content: space-between; }
+.sl-card-title { font-family: var(--serif); font-size: 1.1rem; color: var(--brown-light); line-height: 1.3; margin-bottom: 0.3rem; }
+.sl-card-author { font-size: 0.72rem; color: rgba(250,246,239,0.55); }
+.sl-card-date { font-size: 0.65rem; color: rgba(250,246,239,0.3); margin-top: 2px; }
+.sl-card-count { position: absolute; top: 1rem; right: 1rem; background: var(--brown-light); color: var(--ink); font-family: var(--serif); font-size: 1rem; font-weight: 700; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.sl-card-body { padding: 0.85rem 1.1rem; flex: 1; }
+.sl-preview-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--ink2); padding: 0.25rem 0; border-bottom: 1px solid rgba(232,223,200,0.5); }
+.sl-preview-item:last-child { border-bottom: none; }
+.sl-preview-num { font-family: var(--serif); font-size: 0.7rem; color: var(--paper); min-width: 16px; }
+.sl-preview-key { background: var(--paper); color: var(--brown); font-size: 0.6rem; padding: 0.05rem 0.3rem; border-radius: 3px; font-weight: 700; flex-shrink: 0; }
+.sl-card-footer { padding: 0.6rem 1.1rem; border-top: 1px solid var(--paper); display: flex; gap: 0.5rem; background: rgba(255,255,255,0.3); }
+.sl-card-btn { flex: 1; background: none; border: 1px solid var(--paper); border-radius: 6px; padding: 0.3rem; font-size: 0.7rem; cursor: pointer; color: var(--brown); transition: all 0.2s; font-family: var(--sans); text-align: center; }
+.sl-card-btn:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.sl-card-btn.danger:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+.sl-new-card { background: transparent; border: 2px dashed var(--paper); border-radius: 14px; min-height: 160px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.25s; flex-direction: column; gap: 0.6rem; color: var(--brown); font-size: 0.85rem; }
+.sl-new-card:hover { border-color: var(--brown-light); color: var(--ink); background: rgba(184,149,90,0.05); }
+.sl-new-icon { font-size: 2rem; opacity: 0.5; }
+
+/* ===== SETLIST DETAIL VIEW ===== */
+.sl-detail-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; background: var(--ink); border-radius: 14px; padding: 1.25rem 1.5rem; color: var(--cream); }
+.sl-detail-info { flex: 1; }
+.sl-detail-title { font-family: var(--serif); font-size: 1.4rem; color: var(--brown-light); margin-bottom: 0.3rem; }
+.sl-detail-meta { font-size: 0.75rem; color: rgba(250,246,239,0.5); }
+.sl-back-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: var(--cream); border-radius: 8px; padding: 0.45rem 0.9rem; font-size: 0.78rem; cursor: pointer; font-family: var(--sans); transition: all 0.2s; }
+.sl-back-btn:hover { background: rgba(255,255,255,0.15); }
+
+.setlist-list { display: flex; flex-direction: column; gap: 0.6rem; min-height: 200px; }
+.setlist-item { background: var(--warm); border: 1px solid var(--paper); border-radius: 12px; padding: 0.85rem 1rem; display: flex; align-items: center; gap: 1rem; cursor: grab; transition: all 0.2s; user-select: none; }
+.setlist-item:active { cursor: grabbing; }
+.setlist-item.dragging { opacity: 0.35; transform: scale(0.97); }
+.setlist-item.drag-over-item { border-color: var(--brown-light); background: rgba(184,149,90,0.12); }
+.drag-handle { color: var(--paper); font-size: 1.1rem; flex-shrink: 0; transition: color 0.2s; }
+.setlist-item:hover .drag-handle { color: var(--brown); }
+.item-num { font-family: var(--serif); font-size: 1.3rem; color: var(--paper); min-width: 28px; font-weight: 700; }
+.item-thumb { width: 44px; height: 44px; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.item-info { flex: 1; }
+.item-title { font-weight: 600; font-size: 0.88rem; }
+.item-meta { font-size: 0.7rem; color: var(--brown); margin-top: 2px; display: flex; align-items: center; gap: 0.4rem; }
+.item-key-badge { background: var(--paper); color: var(--ink2); padding: 0.08rem 0.4rem; border-radius: 4px; font-weight: 700; font-family: var(--serif); }
+.item-actions { display: flex; gap: 0.3rem; }
+.icon-btn { background: none; border: none; cursor: pointer; color: var(--brown); padding: 0.3rem; border-radius: 6px; transition: all 0.2s; font-size: 0.9rem; }
+.icon-btn:hover { background: var(--paper); }
+.icon-btn.del:hover { color: var(--accent); }
+.setlist-empty-detail { border: 2px dashed var(--paper); border-radius: 12px; padding: 2.5rem; text-align: center; color: var(--brown); font-size: 0.85rem; }
+.print-bar { background: var(--ink); color: var(--cream); border-radius: 12px; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+.print-info { font-size: 0.82rem; color: rgba(250,246,239,0.7); }
+.print-info strong { color: var(--brown-light); font-size: 1rem; }
+
+/* ===== SCORE PICKER MODAL ===== */
+.picker-overlay { position: fixed; inset: 0; background: rgba(26,18,8,0.65); backdrop-filter: blur(4px); z-index: 600; display: none; align-items: center; justify-content: center; }
+.picker-overlay.open { display: flex; }
+.picker-modal { background: var(--cream); border-radius: 18px; padding: 1.75rem; width: min(640px, 95vw); max-height: 88vh; display: flex; flex-direction: column; gap: 1rem; animation: fadeUp 0.3s ease; }
+.picker-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.picker-title { font-family: var(--serif); font-size: 1.2rem; }
+.picker-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--brown); }
+.picker-close:hover { color: var(--accent); }
+.picker-search { position: relative; flex-shrink: 0; }
+.picker-search input { width: 100%; background: var(--warm); border: 1px solid var(--paper); border-radius: 10px; padding: 0.65rem 0.9rem 0.65rem 2.4rem; font-family: var(--sans); font-size: 0.85rem; color: var(--ink); outline: none; }
+.picker-search input:focus { border-color: var(--brown-light); }
+.picker-search-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--brown); pointer-events: none; }
+.picker-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
+.picker-item { display: flex; align-items: center; gap: 0.85rem; padding: 0.65rem 0.85rem; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+.picker-item:hover { background: var(--warm); border-color: var(--paper); }
+.picker-item.selected { background: rgba(44,110,73,0.08); border-color: var(--accent2); }
+.picker-item-thumb { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.picker-item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.picker-item-info { flex: 1; min-width: 0; }
+.picker-item-title { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-item-sub { font-size: 0.7rem; color: var(--brown); margin-top: 1px; }
+.picker-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--paper); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; font-size: 0.7rem; }
+.picker-item.selected .picker-check { background: var(--accent2); border-color: var(--accent2); color: white; }
+.picker-footer { display: flex; gap: 0.75rem; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--paper); flex-shrink: 0; }
+.picker-selected-count { font-size: 0.78rem; color: var(--brown); flex: 1; }
+
+/* ===== NEW SETLIST FORM ===== */
+.new-sl-overlay { position: fixed; inset: 0; background: rgba(26,18,8,0.6); backdrop-filter: blur(4px); z-index: 600; display: none; align-items: center; justify-content: center; }
+.new-sl-overlay.open { display: flex; }
+.new-sl-modal { background: var(--cream); border-radius: 18px; padding: 2rem; width: min(440px, 92vw); animation: fadeUp 0.3s ease; }
+
+/* Highlight */
+.match { background: rgba(193,68,14,0.15); border-radius: 2px; color: var(--accent); font-weight: 600; }
+
+/* Empty */
+.empty-state { text-align: center; padding: 4rem 2rem; color: var(--brown); }
+.empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.35; }
+.empty-state p { font-family: var(--serif); font-size: 1.05rem; }
+.empty-state small { font-size: 0.78rem; opacity: 0.65; display: block; margin-top: 0.3rem; }
+
+/* Toast */
+#toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--ink); color: var(--cream); padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 0.82rem; opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 999; pointer-events: none; border-left: 3px solid var(--brown-light); }
+#toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 700px) {
+  header { padding: 0 1rem; gap: 1rem; }
+  .header-stats { display: none; }
+  main { padding: 1rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-field.full, .form-field.third { grid-column: span 1; }
+  .music-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .key-grid { grid-template-columns: repeat(6, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-title">Worship Archive</div>
+  <nav>
+    <button class="active" onclick="showPage('upload')">📤 업로드</button>
+    <button onclick="showPage('library')">📚 라이브러리</button>
+    <button onclick="showPage('setlist')">🙌 찬양리스트</button>
+  </nav>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-num" id="stat-count">0</div><div class="stat-lbl">악보</div></div>
+    <div class="stat"><div class="stat-num" id="stat-set">0</div><div class="stat-lbl">찬양리스트</div></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== UPLOAD ===== -->
+  <div class="page active" id="page-upload">
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <span class="upload-icon">𝄞</span>
+      <div class="upload-title">악보 파일을 드래그하거나 클릭하세요</div>
+      <div class="upload-sub">PDF, JPG, PNG 파일을 지원합니다</div>
+      <div class="upload-formats">
+        <span class="fmt-badge">PDF</span>
+        <span class="fmt-badge">JPG</span>
+        <span class="fmt-badge">PNG</span>
+      </div>
+      <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleFiles(this.files)">
+    </div>
+
+    <div class="upload-form" id="uploadForm">
+      <div id="filePreviews"></div>
+
+      <div class="form-grid">
+        <!-- 제목 -->
+        <div class="form-field full">
+          <label>곡 제목 *</label>
+          <input type="text" id="inp-title" placeholder="예: Autumn Leaves">
+        </div>
+
+        <!-- 키 선택 -->
+        <div class="form-field full">
+          <label>키 (Key) <span id="keySelectedLabel" style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:0.5rem;color:var(--ink);font-size:0.78rem"></span></label>
+          <div class="key-grid" id="keyGrid"></div>
+          <div style="font-size:0.68rem;color:var(--brown);margin-top:0.3rem">장조(흰색) / 단조(회색) · 선택 안 해도 됩니다</div>
+        </div>
+
+        <!-- BPM -->
+        <div class="form-field full">
+          <label>BPM <span id="bpmVal" style="font-weight:400;font-family:var(--serif);font-size:1rem;color:var(--brown-light);margin-left:0.5rem">—</span></label>
+          <div class="bpm-wrap">
+            <span style="font-size:0.75rem;color:var(--brown)">느림</span>
+            <input type="range" id="inp-bpm" min="40" max="240" value="120" oninput="updateBpm(this.value)">
+            <span style="font-size:0.75rem;color:var(--brown)">빠름</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:0.2rem">
+            <span class="bpm-label">BPM 미설정: 슬라이더를 움직이면 설정됩니다</span>
+            <button onclick="clearBpm()" style="background:none;border:none;font-size:0.68rem;color:var(--brown);cursor:pointer;text-decoration:underline">초기화</button>
+          </div>
+        </div>
+
+        <!-- 태그 -->
+        <div class="form-field full">
+          <label>태그 <span style="font-weight:400;text-transform:none;letter-spacing:0">Enter 또는 쉼표로 추가</span></label>
+          <div class="tags-input-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+            <input type="text" id="tagInput" placeholder="재즈, 발라드, 연습용...">
+          </div>
+          <div class="tag-hint">💡 태그로 나중에 빠르게 검색할 수 있어요</div>
+        </div>
+
+        <!-- 메모 -->
+        <div class="form-field full">
+          <label>메모</label>
+          <textarea id="inp-notes" placeholder="연주 팁, 출처, 참고사항..."></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="cancelUpload()">취소</button>
+        <button class="btn btn-primary" onclick="saveScore()">💾 저장하기</button>
+      </div>
+    </div>
+
+    <div class="section-title">최근 추가된 악보</div>
+    <div id="recentList" class="music-grid"></div>
+  </div>
+
+  <!-- ===== LIBRARY ===== -->
+  <div class="page" id="page-library">
+    <div class="search-area">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="제목 또는 태그로 검색..." oninput="renderLibrary()">
+      </div>
+      <div class="tag-filters" id="tagFilters">
+        <span class="tag-filter-label">태그</span>
+      </div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+    <div id="libraryGrid" class="music-grid"></div>
+  </div>
+
+  <!-- ===== SETLIST ===== -->
+  <div class="page" id="page-setlist">
+    <!-- INDEX VIEW -->
+    <div id="sl-index-view">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+        <div class="section-title" style="margin:0;flex:1">🙌 찬양리스트</div>
+        <button class="btn btn-primary" onclick="openNewSlForm()">+ 새 찬양리스트</button>
+      </div>
+      <div id="setlistGrid" class="setlist-grid"></div>
+    </div>
+
+    <!-- DETAIL VIEW (hidden by default) -->
+    <div id="sl-detail-view" style="display:none">
+      <div class="sl-detail-header">
+        <div class="sl-detail-info">
+          <div class="sl-detail-title" id="sl-detail-title"></div>
+          <div class="sl-detail-meta" id="sl-detail-meta"></div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end">
+          <button class="sl-back-btn" onclick="openPicker()">+ 악보 추가</button>
+          <button class="dl-all-btn" id="dlAllBtn" onclick="downloadAllSetlist()">⬇ Download All</button>
+          <button class="sl-back-btn" onclick="exportCurrentSetlist()">📋 내보내기</button>
+          <button class="sl-back-btn" onclick="showSlIndex()">← 목록으로</button>
+        </div>
+      </div>
+      <div class="setlist-list" id="setlistItems"></div>
+      <div class="print-bar" id="printBar" style="display:none;margin-top:1.25rem">
+        <div class="print-info">총 <strong id="setCount">0</strong>곡 · 드래그 또는 ↑↓으로 순서 조정</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== NEW SETLIST FORM MODAL ===== -->
+<div class="new-sl-overlay" id="newSlOverlay" onclick="closeNewSlForm(event)">
+  <div class="new-sl-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+      <div style="font-family:var(--serif);font-size:1.2rem">새 찬양리스트 만들기</div>
+      <button class="picker-close" onclick="closeNewSlForm()">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="form-field">
+        <label>찬양리스트 제목 *</label>
+        <input type="text" id="sl-inp-title" placeholder="예: 2025 봄 공연">
+      </div>
+      <div class="form-field">
+        <label>작성자</label>
+        <input type="text" id="sl-inp-author" placeholder="이름 또는 팀명">
+      </div>
+      <div class="form-field">
+        <label>날짜</label>
+        <input type="date" id="sl-inp-date">
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:1.5rem">
+      <button class="btn btn-ghost" onclick="closeNewSlForm()">취소</button>
+      <button class="btn btn-primary" onclick="createSetlist()">만들기 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCORE PICKER MODAL ===== -->
+<div class="picker-overlay" id="pickerOverlay" onclick="closePickerBg(event)">
+  <div class="picker-modal">
+    <div class="picker-header">
+      <div class="picker-title">악보 선택</div>
+      <button class="picker-close" onclick="closePicker()">✕</button>
+    </div>
+    <div class="picker-search">
+      <span class="picker-search-icon">🔍</span>
+      <input type="text" id="pickerSearch" placeholder="제목 또는 태그로 검색..." oninput="renderPicker()">
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+    <div class="picker-footer">
+      <div class="picker-selected-count" id="pickerCount">0개 선택됨</div>
+      <button class="btn btn-ghost" onclick="closePicker()">취소</button>
+      <button class="btn btn-primary" onclick="confirmPickerSelection()">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div style="font-family:var(--serif);font-size:1.1rem;color:var(--brown)">악보 수정</div>
+        <div style="font-size:0.72rem;color:var(--brown);margin-top:2px" id="modal-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <!-- Thumb -->
+    <div class="detail-thumb" id="modal-thumb"></div>
+
+    <!-- Editable fields -->
+    <div style="display:flex;flex-direction:column;gap:0.85rem">
+
+      <div class="form-field">
+        <label>곡 제목</label>
+        <input type="text" id="edit-title">
+      </div>
+
+      <div class="form-field">
+        <label>키 (Key) — <span id="edit-key-label" style="font-weight:400;font-size:0.78rem;color:var(--ink)"></span></label>
+        <div class="key-grid" id="edit-key-grid"></div>
+      </div>
+
+      <div class="form-field">
+        <label>BPM — <span id="edit-bpm-label" style="font-weight:400;font-family:var(--serif);font-size:1rem;color:var(--brown-light)">—</span></label>
+        <div class="bpm-wrap">
+          <span style="font-size:0.75rem;color:var(--brown)">느림</span>
+          <input type="range" id="edit-bpm" min="40" max="240" value="120"
+            oninput="document.getElementById('edit-bpm-label').textContent=this.value+' BPM'; editBpmSet=true;">
+          <span style="font-size:0.75rem;color:var(--brown)">빠름</span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:0.2rem">
+          <button onclick="clearEditBpm()" style="background:none;border:none;font-size:0.68rem;color:var(--brown);cursor:pointer;text-decoration:underline">BPM 초기화</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>태그</label>
+        <div class="tags-input-wrap" id="editTagsWrap" onclick="document.getElementById('editTagInput').focus()">
+          <input type="text" id="editTagInput" placeholder="태그 입력 후 Enter...">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>메모</label>
+        <textarea id="edit-notes" style="min-height:72px"></textarea>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display:flex;gap:0.6rem;margin-top:1.25rem;align-items:center">
+      <button class="btn" style="background:rgba(193,68,14,0.1);color:var(--accent);border:1px solid rgba(193,68,14,0.25);padding:0.55rem 0.9rem;font-size:0.78rem" id="modal-delete-btn">🗑 삭제</button>
+      <button class="btn" style="background:rgba(184,149,90,0.15);color:var(--brown);border:1px solid var(--paper);padding:0.55rem 0.9rem;font-size:0.78rem" id="modal-dl-btn">⬇ 다운로드</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" id="modal-save-btn">저장하기</button>
+    </div>
+
+    <!-- Setlist button removed - use Setlist page instead -->
+  </div>
+</div>
+
+<!-- PASSWORD SCREEN -->
+<div id="pwScreen">
+  <div class="pw-logo">Worship Archive</div>
+  <div class="pw-sub">Team Access</div>
+  <div class="pw-form">
+    <input class="pw-input" type="password" id="pwInput" placeholder="비밀번호를 입력하세요"
+      onkeydown="if(event.key==='Enter') checkPassword()">
+    <button class="pw-btn" onclick="checkPassword()">입장하기</button>
+    <div class="pw-error" id="pwError"></div>
+  </div>
+</div>
+
+<!-- SCORE VIEWER -->
+<div class="viewer-overlay" id="viewerOverlay">
+  <div class="viewer-toolbar">
+    <div>
+      <div class="viewer-title" id="viewer-title"></div>
+      <div class="viewer-meta" id="viewer-meta"></div>
+    </div>
+    <button class="viewer-dl-btn" id="viewer-dl-btn">⬇ 다운로드</button>
+    <button class="viewer-close" onclick="closeViewer()">✕ 닫기</button>
+  </div>
+  <div class="viewer-body" id="viewer-body"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================
+// SUPABASE CONFIG
+// ============================
+const SUPABASE_URL = 'https://qhiaolwylcpkwzzjhesp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_LltP73Mdror0s9ZfurfqbQ_vFJkXgqE';
+const BUCKET = 'Worship achive';
+
+async function sbFetch(path, options = {}) {
+  const { prefer, headers: extraHeaders, ...restOptions } = options;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...restOptions,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': prefer !== undefined ? prefer : 'return=representation',
+      ...extraHeaders,
+    },
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    console.error('sbFetch error:', res.status, err);
+    throw new Error(`[${res.status}] ${err}`);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function sbUploadFile(bucket, filePath, file) {
+  // Detect content type
+  const ext = file.name.split('.').pop().toLowerCase();
+  const mimeMap = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+  const contentType = mimeMap[ext] || 'application/octet-stream';
+
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${filePath}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': contentType,
+      'x-upsert': 'true',
+    },
+    body: file,
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    console.error('sbUploadFile error:', res.status, err);
+    throw new Error(`Storage upload failed [${res.status}]: ${err}`);
+  }
+  return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${filePath}`;
+}
+
+async function sbDeleteFile(bucket, filePath) {
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
+    method: 'DELETE',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ prefixes: [filePath] }),
+  });
+  if (!res.ok) console.error('sbDeleteFile error:', await res.text());
+}
+
+// ============================
+// KEYS
+// ============================
+const MAJOR_KEYS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F#', 'G', 'A♭', 'A', 'B♭', 'B'];
+const MINOR_KEYS = ['Am', 'B♭m', 'Bm', 'Cm', 'C#m', 'Dm', 'E♭m', 'Em', 'Fm', 'F#m', 'Gm', 'G#m'];
+const ALL_KEYS = [...MAJOR_KEYS, ...MINOR_KEYS];
+let selectedKey = null;
+let bpmSet = false;
+
+function buildKeyGrid() {
+  const grid = document.getElementById('keyGrid');
+  grid.innerHTML = '';
+  ALL_KEYS.forEach(k => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'key-btn' + (k.endsWith('m') ? ' minor' : '');
+    btn.textContent = k;
+    btn.onclick = () => selectKey(k);
+    grid.appendChild(btn);
+  });
+}
+
+function selectKey(k) {
+  selectedKey = selectedKey === k ? null : k;
+  document.querySelectorAll('#keyGrid .key-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === selectedKey);
+  });
+  document.getElementById('keySelectedLabel').textContent = selectedKey ? `→ ${selectedKey}` : '';
+}
+
+function updateBpm(val) {
+  bpmSet = true;
+  document.getElementById('bpmVal').textContent = val + ' BPM';
+}
+
+function clearBpm() {
+  bpmSet = false;
+  document.getElementById('inp-bpm').value = 120;
+  document.getElementById('bpmVal').textContent = '—';
+}
+
+buildKeyGrid();
+
+// ============================
+// STATE
+// ============================
+let scores = [];
+let pendingFiles = [];
+let currentTags = [];
+let activeTagFilters = new Set();
+let expandedGroups = new Set();
+let dragSrcIdx = null;
+let setlists = [];
+let currentSlId = null;
+let pickerSelected = new Set();
+
+// ============================
+// PAGE NAV
+// ============================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  ['upload','library','setlist'].forEach((n,i) => {
+    if (n === name) document.querySelectorAll('nav button')[i].classList.add('active');
+  });
+  if (name === 'library') { loadScores().then(() => { renderTagFilters(); renderLibrary(); }); }
+  if (name === 'setlist') loadSetlists().then(() => showSlIndex());
+  if (name === 'upload') loadScores().then(() => renderRecent());
+}
+
+// ============================
+// SUPABASE DATA LOADERS
+// ============================
+async function loadScores() {
+  try {
+    const data = await sbFetch('scores?order=created_at.desc&select=*');
+    scores = (data || []).map(row => ({
+      id: row.id,
+      title: row.title,
+      key: row.key,
+      bpm: row.bpm,
+      tags: row.tags || [],
+      notes: row.notes || '',
+      fileName: row.file_name,
+      fileType: row.file_type,
+      fileSize: row.file_size,
+      filePath: row.file_path,
+      thumbPath: row.thumb_path,
+      addedAt: row.added_at,
+    }));
+    updateStats();
+  } catch(e) {
+    showToast('⚠️ 악보 불러오기 실패: ' + e.message);
+  }
+}
+
+async function loadSetlists() {
+  try {
+    const sls = await sbFetch('setlists?order=created_at.desc&select=*');
+    const items = await sbFetch('setlist_items?order=position.asc&select=*');
+    setlists = (sls || []).map(sl => ({
+      id: sl.id,
+      title: sl.title,
+      author: sl.author || '',
+      date: sl.date || '',
+      items: (items || [])
+        .filter(it => it.setlist_id === sl.id)
+        .map(it => {
+          const score = scores.find(s => s.id === it.score_id);
+          return score ? {
+            itemId: it.id,
+            scoreId: score.id,
+            title: score.title,
+            key: score.key,
+            bpm: score.bpm,
+            tags: score.tags,
+            fileType: score.fileType,
+            filePath: score.filePath,
+            thumbPath: score.thumbPath,
+          } : null;
+        }).filter(Boolean),
+    }));
+    updateStats();
+  } catch(e) {
+    showToast('⚠️ 찬양리스트 불러오기 실패: ' + e.message);
+  }
+}
+
+function getFileUrl(path) {
+  if (!path) return null;
+  return `${SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(BUCKET)}/${path}`;
+}
+
+// ============================
+// UPLOAD / FILE
+// ============================
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+
+function handleFiles(files) {
+  if (!files.length) return;
+  pendingFiles = Array.from(files).filter(f => /\.(pdf|jpg|jpeg|png)$/i.test(f.name));
+  if (!pendingFiles.length) { showToast('❗ PDF 또는 JPG/PNG 파일만 지원됩니다'); return; }
+
+  currentTags = [];
+  document.getElementById('tagsWrap').querySelectorAll('.tag-chip').forEach(t => t.remove());
+  document.getElementById('tagInput').value = '';
+  selectedKey = null;
+  bpmSet = false;
+  document.querySelectorAll('#keyGrid .key-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('keySelectedLabel').textContent = '';
+  clearBpm();
+
+  const prevEl = document.getElementById('filePreviews');
+  prevEl.innerHTML = '';
+  pendingFiles.forEach(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const isImg = ['jpg','jpeg','png'].includes(ext);
+    const size = f.size > 1024*1024 ? (f.size/1024/1024).toFixed(1)+'MB' : (f.size/1024).toFixed(0)+'KB';
+    const div = document.createElement('div');
+    div.className = 'file-preview';
+    if (isImg) {
+      const img = document.createElement('img');
+      img.className = 'file-thumb-preview';
+      img.src = URL.createObjectURL(f);
+      div.appendChild(img);
+    } else {
+      const icon = document.createElement('div');
+      icon.className = 'file-thumb-icon';
+      icon.style.background = '#fff5f0';
+      icon.textContent = '📄';
+      div.appendChild(icon);
+    }
+    const info = document.createElement('div');
+    info.innerHTML = `<div class="file-name">${f.name}</div><div class="file-size">${size} · ${ext.toUpperCase()}</div>`;
+    div.appendChild(info);
+    prevEl.appendChild(div);
+  });
+
+  if (!document.getElementById('inp-title').value && pendingFiles.length === 1) {
+    document.getElementById('inp-title').value = pendingFiles[0].name.replace(/\.[^/.]+$/, '').replace(/[-_]/g,' ');
+  }
+  document.getElementById('uploadForm').classList.add('visible');
+  document.getElementById('uploadForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Tags
+document.getElementById('tagInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/,'');
+    if (val && !currentTags.includes(val)) addTag(val);
+    e.target.value = '';
+  }
+  if (e.key === 'Backspace' && !e.target.value && currentTags.length) {
+    removeTagByVal(currentTags[currentTags.length-1]);
+  }
+});
+
+function addTag(val) {
+  currentTags.push(val);
+  const chip = document.createElement('div');
+  chip.className = 'tag-chip'; chip.dataset.tag = val;
+  chip.innerHTML = `${val}<button onclick="removeTagByVal('${val.replace(/'/g,"\\'")}')">✕</button>`;
+  document.getElementById('tagsWrap').insertBefore(chip, document.getElementById('tagInput'));
+}
+
+function removeTagByVal(val) {
+  currentTags = currentTags.filter(t => t !== val);
+  const chip = document.querySelector(`#tagsWrap .tag-chip[data-tag="${CSS.escape(val)}"]`);
+  if (chip) chip.remove();
+}
+
+function cancelUpload() {
+  pendingFiles = [];
+  document.getElementById('uploadForm').classList.remove('visible');
+  document.getElementById('filePreviews').innerHTML = '';
+  document.getElementById('inp-title').value = '';
+  document.getElementById('inp-notes').value = '';
+  currentTags = [];
+  document.getElementById('tagsWrap').querySelectorAll('.tag-chip').forEach(c => c.remove());
+  selectedKey = null;
+  document.querySelectorAll('#keyGrid .key-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('keySelectedLabel').textContent = '';
+  clearBpm();
+}
+
+async function saveScore() {
+  const title = document.getElementById('inp-title').value.trim();
+  if (!title) { showToast('❗ 곡 제목을 입력해주세요'); return; }
+  if (!pendingFiles.length) { showToast('❗ 파일을 선택해주세요'); return; }
+
+  const saveBtn = document.querySelector('#uploadForm .btn-primary');
+  saveBtn.textContent = '⏳ 업로드 중...';
+  saveBtn.disabled = true;
+
+  let saved = 0;
+  for (const f of pendingFiles) {
+    try {
+      const ext = f.name.split('.').pop().toLowerCase();
+      const fileType = ext === 'pdf' ? 'pdf' : 'image';
+      const timestamp = Date.now();
+      const safeName = f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${timestamp}_${safeName}`;
+
+      // Upload file to Supabase Storage
+      await sbUploadFile(BUCKET, filePath, f);
+
+      // For images, also store thumb path (same file)
+      const thumbPath = fileType === 'image' ? filePath : null;
+
+      // Insert score record
+      const bpm = bpmSet ? parseInt(document.getElementById('inp-bpm').value) : null;
+      await sbFetch('scores', {
+        method: 'POST',
+        body: JSON.stringify({
+          title,
+          key: selectedKey || null,
+          bpm,
+          tags: [...currentTags],
+          notes: document.getElementById('inp-notes').value.trim(),
+          file_name: f.name,
+          file_type: fileType,
+          file_size: f.size,
+          file_path: filePath,
+          thumb_path: thumbPath,
+          added_at: new Date().toLocaleDateString('ko-KR'),
+        }),
+      });
+
+      saved++;
+    } catch(e) {
+      showToast(`⚠️ "${f.name}" 업로드 실패: ${e.message}`);
+    }
+  }
+
+  saveBtn.textContent = '💾 저장하기';
+  saveBtn.disabled = false;
+
+  if (saved > 0) {
+    await loadScores();
+    cancelUpload();
+    renderRecent();
+    renderTagFilters();
+    showToast(`✅ ${saved}개의 악보가 저장되었습니다`);
+  }
+}
+
+// ============================
+// GROUPING LOGIC
+// ============================
+function groupScores(list) {
+  const map = new Map();
+  list.forEach(s => {
+    const key = s.title.trim().toLowerCase();
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(s);
+  });
+  return [...map.entries()].map(([, variants]) => ({
+    title: variants[0].title,
+    variants,
+    tags: [...new Set(variants.flatMap(v => v.tags))],
+    thumbPath: variants.find(v => v.thumbPath)?.thumbPath || null,
+    fileType: variants[0].fileType,
+  }));
+}
+
+// ============================
+// RENDER
+// ============================
+function getThumbHtml(thumbPath, fileType, height=130) {
+  const url = getFileUrl(thumbPath);
+  if (url) {
+    return `<img src="${url}" alt="" style="width:100%;height:${height}px;object-fit:cover" onerror="this.parentElement.innerHTML='<div class=\\"group-thumb-default thumb-pdf\\">📄</div>'">`;
+  }
+  const cls = fileType === 'pdf' ? 'thumb-pdf' : '';
+  return `<div class="group-thumb-default ${cls}">📄</div>`;
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return text.replace(new RegExp(`(${safe})`, 'gi'), '<span class="match">$1</span>');
+}
+
+function makeGroupCard(group, query='') {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'group-card' + (expandedGroups.has(group.title) ? ' expanded' : '');
+  const isExpanded = expandedGroups.has(group.title);
+  const hasMultiple = group.variants.length > 1;
+
+  const keysSummary = group.variants
+    .filter(v => v.key)
+    .map(v => `<span class="key-chip">${v.key}${v.bpm ? ` · ${v.bpm}` : ''}</span>`)
+    .join('');
+
+  const tagsHtml = group.tags.slice(0,4).map(t => {
+    const isActive = activeTagFilters.has(t);
+    return `<span class="card-tag${isActive?' tag-active':''}" onclick="toggleTagFilter('${t.replace(/'/g,"\\'")}',event)">${highlight(t,query)}</span>`;
+  }).join('');
+
+  const collapsedHtml = `
+    <div class="group-thumb" onclick="toggleGroup('${group.title.replace(/'/g,"\\'")}')">
+      ${getThumbHtml(group.thumbPath, group.fileType, 130)}
+      ${hasMultiple ? `<div class="variant-badge">${group.variants.length}개 키</div>` : ''}
+    </div>
+    <div class="group-header" onclick="toggleGroup('${group.title.replace(/'/g,"\\'")}')">
+      <div class="group-title">${highlight(group.title, query)}</div>
+      <span class="group-arrow">▾</span>
+    </div>
+    ${keysSummary ? `<div class="group-keys-row">${keysSummary}</div>` : ''}
+    <div class="group-tags">${tagsHtml || '<span style="font-size:0.62rem;color:var(--paper)">태그 없음</span>'}</div>
+    <div class="group-actions">
+      ${!hasMultiple ? `<button class="card-btn" onclick="openModal(${group.variants[0].id})">✏️ 수정</button>` : ''}
+      <button class="card-btn" onclick="toggleGroup('${group.title.replace(/'/g,"\\'")}')">
+        ${isExpanded ? '▲ 접기' : (hasMultiple ? `🎵 ${group.variants.length}개 키 보기` : '🔍 보기')}
+      </button>
+    </div>`;
+
+  const variantListHtml = isExpanded ? buildVariantList(group.variants) : '';
+  wrapper.innerHTML = collapsedHtml + (isExpanded ? `<div class="variant-list">${variantListHtml}</div>` : '');
+  return wrapper;
+}
+
+function buildVariantList(variants) {
+  return variants.map(v => {
+    const keyLabel = v.key || '키 미설정';
+    const bpmLabel = v.bpm ? ` <span class="variant-bpm">♩=${v.bpm}</span>` : '';
+    const tagsText = v.tags.length ? v.tags.slice(0,3).join(' · ') : '';
+    const thumbUrl = getFileUrl(v.thumbPath);
+    const thumbHtml = thumbUrl
+      ? `<div class="variant-thumb-wrap"><img src="${thumbUrl}" alt="" onerror="this.parentElement.innerHTML='📄'"></div>`
+      : `<div class="variant-thumb-wrap thumb-pdf" style="background:#fff5f0">📄</div>`;
+    return `
+      <div class="variant-item">
+        ${thumbHtml}
+        <div class="variant-info">
+          <div class="variant-key">${keyLabel}${bpmLabel}</div>
+          ${tagsText ? `<div class="variant-tags">${tagsText}</div>` : ''}
+          ${v.notes ? `<div class="variant-note">💬 ${v.notes}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:0.3rem;flex-shrink:0">
+          <button class="variant-dl-btn" title="수정" onclick="openModal(${v.id})">✏️</button>
+          ${v.filePath ? `<button class="variant-dl-btn" title="크게 보기" onclick="openViewer(${v.id})">🔍</button>` : ''}
+          ${v.filePath ? `<button class="variant-dl-btn" title="다운로드" onclick="downloadScore(${v.id})">↓</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleGroup(title) {
+  expandedGroups.has(title) ? expandedGroups.delete(title) : expandedGroups.add(title);
+  renderLibrary();
+  renderRecent();
+}
+
+function renderRecent() {
+  const el = document.getElementById('recentList');
+  if (!scores.length) {
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">𝄢</div><p>아직 저장된 악보가 없습니다</p><small>위에서 첫 번째 악보를 업로드해보세요</small></div>';
+    return;
+  }
+  el.innerHTML = '';
+  groupScores(scores.slice(0,8)).forEach(g => el.appendChild(makeGroupCard(g)));
+}
+
+function renderLibrary() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const filtered = scores.filter(s => {
+    const matchSearch = !q || s.title.toLowerCase().includes(q) || s.tags.some(t => t.toLowerCase().includes(q)) || (s.key && s.key.toLowerCase().includes(q));
+    const matchTag = activeTagFilters.size === 0 || [...activeTagFilters].every(ft => s.tags.includes(ft));
+    return matchSearch && matchTag;
+  });
+  const groups = groupScores(filtered);
+  const countEl = document.getElementById('resultCount');
+  countEl.textContent = (q || activeTagFilters.size > 0)
+    ? `${groups.length}곡 (${filtered.length}개 악보) 검색됨`
+    : `총 ${groups.length}곡 · ${filtered.length}개 악보`;
+  const el = document.getElementById('libraryGrid');
+  if (!groups.length) {
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><p>검색 결과가 없습니다</p><small>다른 검색어나 태그를 시도해보세요</small></div>';
+    return;
+  }
+  el.innerHTML = '';
+  groups.forEach(g => el.appendChild(makeGroupCard(g, q)));
+}
+
+// ============================
+// TAG FILTERS
+// ============================
+function getAllTags() {
+  const set = new Set();
+  scores.forEach(s => s.tags.forEach(t => set.add(t)));
+  return [...set].sort();
+}
+
+function renderTagFilters() {
+  const container = document.getElementById('tagFilters');
+  const allTags = getAllTags();
+  container.innerHTML = '<span class="tag-filter-label">태그</span>';
+  if (!allTags.length) return;
+  const all = document.createElement('button');
+  all.className = 'tag-filter-chip' + (activeTagFilters.size === 0 ? ' active' : '');
+  all.textContent = '전체';
+  all.onclick = () => { activeTagFilters.clear(); renderTagFilters(); renderLibrary(); };
+  container.appendChild(all);
+  allTags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'tag-filter-chip' + (activeTagFilters.has(tag) ? ' active' : '');
+    btn.textContent = tag;
+    btn.onclick = () => toggleTagFilter(tag);
+    container.appendChild(btn);
+  });
+}
+
+function toggleTagFilter(tag, event) {
+  if (event) event.stopPropagation();
+  activeTagFilters.has(tag) ? activeTagFilters.delete(tag) : activeTagFilters.add(tag);
+  renderTagFilters();
+  renderLibrary();
+}
+
+// ============================
+// SETLISTS (MULTI)
+// ============================
+function showSlIndex() {
+  document.getElementById('sl-index-view').style.display = 'block';
+  document.getElementById('sl-detail-view').style.display = 'none';
+  currentSlId = null;
+  renderSetlistGrid();
+}
+
+function showSlDetail(slId) {
+  currentSlId = slId;
+  document.getElementById('sl-index-view').style.display = 'none';
+  document.getElementById('sl-detail-view').style.display = 'block';
+  renderSlDetail();
+}
+
+function renderSetlistGrid() {
+  const grid = document.getElementById('setlistGrid');
+  grid.innerHTML = '';
+  setlists.forEach(sl => {
+    const card = document.createElement('div');
+    card.className = 'sl-card';
+    const preview = sl.items.slice(0,4).map((it,i) =>
+      `<div class="sl-preview-item">
+        <span class="sl-preview-num">${i+1}</span>
+        <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</span>
+        ${it.key ? `<span class="sl-preview-key">${it.key}</span>` : ''}
+      </div>`).join('');
+    const moreText = sl.items.length > 4 ? `<div style="font-size:0.68rem;color:var(--brown);margin-top:0.3rem">+ ${sl.items.length-4}곡 더</div>` : '';
+    card.innerHTML = `
+      <div class="sl-card-top" onclick="showSlDetail(${sl.id})">
+        <div>
+          <div class="sl-card-title">${sl.title}</div>
+          <div class="sl-card-author">${sl.author||''}</div>
+          <div class="sl-card-date">${sl.date||''}</div>
+        </div>
+        <div class="sl-card-count">${sl.items.length}</div>
+      </div>
+      <div class="sl-card-body" onclick="showSlDetail(${sl.id})">
+        ${sl.items.length ? `<div>${preview}${moreText}</div>` : `<div style="font-size:0.78rem;color:var(--paper);padding:0.5rem 0">악보를 추가해보세요</div>`}
+      </div>
+      <div class="sl-card-footer">
+        <button class="sl-card-btn" onclick="showSlDetail(${sl.id})">열기</button>
+        <button class="sl-card-btn danger" onclick="deleteSetlist(${sl.id},event)">삭제</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  const newCard = document.createElement('div');
+  newCard.className = 'sl-new-card';
+  newCard.innerHTML = `<div class="sl-new-icon">＋</div><div>새 찬양리스트 만들기</div>`;
+  newCard.onclick = openNewSlForm;
+  grid.appendChild(newCard);
+}
+
+async function deleteSetlist(slId, event) {
+  event.stopPropagation();
+  if (!confirm('이 찬양리스트를 삭제하시겠습니까?')) return;
+  try {
+    await sbFetch(`setlists?id=eq.${slId}`, { method: 'DELETE', prefer: '' });
+    await loadSetlists();
+    renderSetlistGrid();
+    updateStats();
+    showToast('🗑 찬양리스트가 삭제됐습니다');
+  } catch(e) { showToast('⚠️ 삭제 실패: ' + e.message); }
+}
+
+function openNewSlForm() {
+  document.getElementById('sl-inp-title').value = '';
+  document.getElementById('sl-inp-author').value = '';
+  document.getElementById('sl-inp-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('newSlOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('sl-inp-title').focus(), 100);
+}
+
+function closeNewSlForm(e) {
+  if (!e || e.target === document.getElementById('newSlOverlay')) {
+    document.getElementById('newSlOverlay').classList.remove('open');
+  }
+}
+
+async function createSetlist() {
+  const title = document.getElementById('sl-inp-title').value.trim();
+  if (!title) { showToast('❗ 제목을 입력해주세요'); return; }
+  try {
+    const result = await sbFetch('setlists', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        author: document.getElementById('sl-inp-author').value.trim(),
+        date: document.getElementById('sl-inp-date').value,
+      }),
+    });
+    document.getElementById('newSlOverlay').classList.remove('open');
+    await loadSetlists();
+    updateStats();
+    const newSl = result?.[0];
+    if (newSl) showSlDetail(newSl.id);
+    showToast('🙌 찬양리스트가 만들어졌습니다');
+  } catch(e) { showToast('⚠️ 생성 실패: ' + e.message); }
+}
+
+function renderSlDetail() {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl) { showSlIndex(); return; }
+  document.getElementById('sl-detail-title').textContent = sl.title;
+  const meta = [sl.author, sl.date ? new Date(sl.date+'T00:00:00').toLocaleDateString('ko-KR') : ''].filter(Boolean).join(' · ');
+  document.getElementById('sl-detail-meta').textContent = meta || '작성자/날짜 미설정';
+
+  const el = document.getElementById('setlistItems');
+  const bar = document.getElementById('printBar');
+
+  if (!sl.items.length) {
+    el.innerHTML = `<div class="setlist-empty-detail">아직 악보가 없습니다<br><small style="opacity:0.6;margin-top:0.4rem;display:block">위의 "+ 악보 추가" 버튼을 눌러 추가하세요</small></div>`;
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  document.getElementById('setCount').textContent = sl.items.length;
+  el.innerHTML = '';
+
+  sl.items.forEach((s,i) => {
+    const div = document.createElement('div');
+    div.className = 'setlist-item'; div.draggable = true;
+    const thumbUrl = getFileUrl(s.thumbPath);
+    const thumbHtml = thumbUrl
+      ? `<div class="item-thumb"><img src="${thumbUrl}" alt="" onerror="this.outerHTML='<div class=\\"item-thumb\\" style=\\"background:#fff5f0\\">📄</div>'"></div>`
+      : `<div class="item-thumb" style="background:#fff5f0">📄</div>`;
+    const keyBadge = s.key ? `<span class="item-key-badge">${s.key}</span>` : '';
+    const bpmText = s.bpm ? `♩=${s.bpm}` : '';
+    div.innerHTML = `
+      <span class="drag-handle">⠿</span>
+      <span class="item-num">${String(i+1).padStart(2,'0')}</span>
+      ${thumbHtml}
+      <div class="item-info">
+        <div class="item-title">${s.title}</div>
+        <div class="item-meta">${keyBadge}${bpmText ? `<span>${bpmText}</span>` : ''}</div>
+      </div>
+      <div class="item-actions">
+        <button class="icon-btn" onclick="moveSlItem(${i},-1)">↑</button>
+        <button class="icon-btn" onclick="moveSlItem(${i},1)">↓</button>
+        <button class="icon-btn del" onclick="removeSlItem(${i})">✕</button>
+      </div>`;
+    div.addEventListener('dragstart', () => { dragSrcIdx = i; setTimeout(()=>div.classList.add('dragging'),0); });
+    div.addEventListener('dragend', () => div.classList.remove('dragging'));
+    div.addEventListener('dragover', e => { e.preventDefault(); div.classList.add('drag-over-item'); });
+    div.addEventListener('dragleave', () => div.classList.remove('drag-over-item'));
+    div.addEventListener('drop', async e => {
+      e.preventDefault(); div.classList.remove('drag-over-item');
+      if (dragSrcIdx === null || dragSrcIdx === i) return;
+      const sl2 = setlists.find(s2 => s2.id === currentSlId);
+      const moved = sl2.items.splice(dragSrcIdx, 1)[0];
+      sl2.items.splice(i, 0, moved);
+      dragSrcIdx = null;
+      await saveSlItemPositions(sl2);
+      renderSlDetail();
+    });
+    el.appendChild(div);
+  });
+}
+
+async function saveSlItemPositions(sl) {
+  for (let i = 0; i < sl.items.length; i++) {
+    const it = sl.items[i];
+    if (it.itemId) {
+      await sbFetch(`setlist_items?id=eq.${it.itemId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ position: i }),
+        prefer: '',
+      });
+    }
+  }
+}
+
+async function moveSlItem(idx, dir) {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl) return;
+  const to = idx + dir;
+  if (to < 0 || to >= sl.items.length) return;
+  [sl.items[idx], sl.items[to]] = [sl.items[to], sl.items[idx]];
+  await saveSlItemPositions(sl);
+  renderSlDetail();
+}
+
+async function removeSlItem(idx) {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl) return;
+  const item = sl.items[idx];
+  try {
+    if (item.itemId) {
+      await sbFetch(`setlist_items?id=eq.${item.itemId}`, { method: 'DELETE', prefer: '' });
+    }
+    sl.items.splice(idx, 1);
+    updateStats();
+    renderSlDetail();
+    showToast('제거됐습니다');
+  } catch(e) { showToast('⚠️ 제거 실패: ' + e.message); }
+}
+
+function exportCurrentSetlist() {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl) return;
+  const lines = sl.items.map((s,i) => `${i+1}. ${s.title}${s.key?` [${s.key}]`:''}${s.bpm?` ♩=${s.bpm}`:''}`);
+  const meta = [sl.author, sl.date].filter(Boolean).join(' · ');
+  navigator.clipboard.writeText(`📋 ${sl.title}${meta?'\n'+meta:''}\n${'─'.repeat(30)}\n${lines.join('\n')}`)
+    .then(() => showToast('📋 클립보드에 복사됐습니다'));
+}
+
+// ---- PICKER ----
+function openPicker() {
+  pickerSelected.clear();
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (sl) sl.items.forEach(it => pickerSelected.add(it.scoreId));
+  document.getElementById('pickerSearch').value = '';
+  renderPicker();
+  document.getElementById('pickerOverlay').classList.add('open');
+}
+
+function closePicker() { document.getElementById('pickerOverlay').classList.remove('open'); }
+function closePickerBg(e) { if (e.target === document.getElementById('pickerOverlay')) closePicker(); }
+
+function renderPicker() {
+  const q = document.getElementById('pickerSearch').value.trim().toLowerCase();
+  const filtered = scores.filter(s =>
+    !q || s.title.toLowerCase().includes(q) || s.tags.some(t => t.toLowerCase().includes(q)) || (s.key && s.key.toLowerCase().includes(q))
+  );
+  const list = document.getElementById('pickerList');
+  list.innerHTML = '';
+  if (!filtered.length) {
+    list.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--brown);font-size:0.82rem">검색 결과가 없습니다</div>';
+    updatePickerCount(); return;
+  }
+  const groups = groupScores(filtered);
+  groups.forEach(g => {
+    if (g.variants.length === 1) {
+      list.appendChild(makePickerItem(g.variants[0]));
+    } else {
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:0.7rem;color:var(--brown);font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:0.5rem 0.4rem 0.2rem;';
+      hdr.textContent = g.title;
+      list.appendChild(hdr);
+      g.variants.forEach(v => list.appendChild(makePickerItem(v, true)));
+    }
+  });
+  updatePickerCount();
+}
+
+function makePickerItem(score, indented=false) {
+  const div = document.createElement('div');
+  div.className = 'picker-item' + (pickerSelected.has(score.id) ? ' selected' : '');
+  if (indented) div.style.paddingLeft = '1.5rem';
+  const thumbUrl = getFileUrl(score.thumbPath);
+  const thumbHtml = thumbUrl
+    ? `<div class="picker-item-thumb"><img src="${thumbUrl}" alt="" onerror="this.parentElement.innerHTML='📄'"></div>`
+    : `<div class="picker-item-thumb" style="background:#fff5f0">📄</div>`;
+  const sub = [score.key, score.bpm?`♩=${score.bpm}`:'', score.tags.slice(0,2).join(', ')].filter(Boolean).join(' · ');
+  div.innerHTML = `${thumbHtml}
+    <div class="picker-item-info">
+      <div class="picker-item-title">${score.title}</div>
+      ${sub ? `<div class="picker-item-sub">${sub}</div>` : ''}
+    </div>
+    <div class="picker-check">${pickerSelected.has(score.id)?'✓':''}</div>`;
+  div.onclick = () => {
+    pickerSelected.has(score.id) ? pickerSelected.delete(score.id) : pickerSelected.add(score.id);
+    div.classList.toggle('selected');
+    div.querySelector('.picker-check').textContent = pickerSelected.has(score.id) ? '✓' : '';
+    updatePickerCount();
+  };
+  return div;
+}
+
+function updatePickerCount() {
+  document.getElementById('pickerCount').textContent = `${pickerSelected.size}개 선택됨`;
+}
+
+async function confirmPickerSelection() {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl) return;
+  const btn = document.querySelector('#pickerOverlay .btn-primary');
+  btn.textContent = '⏳ 저장 중...'; btn.disabled = true;
+
+  try {
+    // Remove deselected items
+    const toRemove = sl.items.filter(it => !pickerSelected.has(it.scoreId));
+    for (const it of toRemove) {
+      if (it.itemId) await sbFetch(`setlist_items?id=eq.${it.itemId}`, { method: 'DELETE', prefer: '' });
+    }
+    // Add new selections
+    const existingIds = new Set(sl.items.filter(it => pickerSelected.has(it.scoreId)).map(it => it.scoreId));
+    let pos = sl.items.filter(it => pickerSelected.has(it.scoreId)).length;
+    for (const sid of pickerSelected) {
+      if (!existingIds.has(sid)) {
+        await sbFetch('setlist_items', {
+          method: 'POST',
+          body: JSON.stringify({ setlist_id: currentSlId, score_id: sid, position: pos++ }),
+        });
+      }
+    }
+    await loadSetlists();
+    closePicker();
+    showSlDetail(currentSlId);
+    updateStats();
+    showToast(`✅ 업데이트됐습니다`);
+  } catch(e) {
+    showToast('⚠️ 저장 실패: ' + e.message);
+  } finally {
+    btn.textContent = '추가하기'; btn.disabled = false;
+  }
+}
+
+// ============================
+// MODAL (EDIT MODE)
+// ============================
+let editingId = null;
+let editKey = null;
+let editBpmSet = false;
+let editTags = [];
+
+function buildEditKeyGrid() {
+  const grid = document.getElementById('edit-key-grid');
+  if (!grid || grid.children.length > 0) return;
+  ALL_KEYS.forEach(k => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'key-btn' + (k.endsWith('m') ? ' minor' : '');
+    btn.textContent = k;
+    btn.onclick = () => selectEditKey(k);
+    grid.appendChild(btn);
+  });
+}
+
+function selectEditKey(k) {
+  editKey = editKey === k ? null : k;
+  document.querySelectorAll('#edit-key-grid .key-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === editKey);
+  });
+  document.getElementById('edit-key-label').textContent = editKey ? `→ ${editKey}` : '미설정';
+}
+
+function clearEditBpm() {
+  editBpmSet = false;
+  document.getElementById('edit-bpm').value = 120;
+  document.getElementById('edit-bpm-label').textContent = '—';
+}
+
+document.getElementById('editTagInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/,'');
+    if (val && !editTags.includes(val)) addEditTag(val);
+    e.target.value = '';
+  }
+  if (e.key === 'Backspace' && !e.target.value && editTags.length) removeEditTag(editTags[editTags.length-1]);
+});
+
+function addEditTag(val) {
+  editTags.push(val);
+  const chip = document.createElement('div');
+  chip.className = 'tag-chip'; chip.dataset.tag = val;
+  chip.innerHTML = `${val}<button type="button" onclick="removeEditTag('${val.replace(/'/g,"\\'")}')">✕</button>`;
+  document.getElementById('editTagsWrap').insertBefore(chip, document.getElementById('editTagInput'));
+}
+
+function removeEditTag(val) {
+  editTags = editTags.filter(t => t !== val);
+  const chip = document.querySelector(`#editTagsWrap .tag-chip[data-tag="${CSS.escape(val)}"]`);
+  if (chip) chip.remove();
+}
+
+function clearEditTags() {
+  editTags = [];
+  document.getElementById('editTagsWrap').querySelectorAll('.tag-chip').forEach(c => c.remove());
+}
+
+function openModal(id) {
+  const score = scores.find(s => s.id === id);
+  if (!score) return;
+  buildEditKeyGrid();
+  editingId = id;
+
+  document.getElementById('modal-meta').textContent = `${score.fileName} · ${score.addedAt}`;
+  const thumb = document.getElementById('modal-thumb');
+  const thumbUrl = getFileUrl(score.thumbPath);
+  thumb.innerHTML = thumbUrl
+    ? `<img src="${thumbUrl}" alt="${score.title}">`
+    : `<div class="detail-thumb-icon thumb-pdf">📄</div>`;
+
+  document.getElementById('edit-title').value = score.title;
+  editKey = score.key || null;
+  document.querySelectorAll('#edit-key-grid .key-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === editKey);
+  });
+  document.getElementById('edit-key-label').textContent = editKey ? `→ ${editKey}` : '미설정';
+
+  if (score.bpm) {
+    editBpmSet = true;
+    document.getElementById('edit-bpm').value = score.bpm;
+    document.getElementById('edit-bpm-label').textContent = score.bpm + ' BPM';
+  } else {
+    clearEditBpm();
+  }
+
+  clearEditTags();
+  (score.tags || []).forEach(t => addEditTag(t));
+  document.getElementById('edit-notes').value = score.notes || '';
+
+  document.getElementById('modal-save-btn').onclick = () => saveModalEdits(id);
+  document.getElementById('modal-delete-btn').onclick = () => deleteScore(id);
+
+  const dlBtn = document.getElementById('modal-dl-btn');
+  dlBtn.style.display = score.filePath ? '' : 'none';
+  dlBtn.onclick = () => downloadScore(id);
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+async function saveModalEdits(id) {
+  const idx = scores.findIndex(s => s.id === id);
+  if (idx === -1) return;
+  const newTitle = document.getElementById('edit-title').value.trim();
+  if (!newTitle) { showToast('❗ 곡 제목을 입력해주세요'); return; }
+  const newBpm = editBpmSet ? parseInt(document.getElementById('edit-bpm').value) : null;
+
+  try {
+    await sbFetch(`scores?id=eq.${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        title: newTitle,
+        key: editKey,
+        bpm: newBpm,
+        tags: [...editTags],
+        notes: document.getElementById('edit-notes').value.trim(),
+      }),
+      prefer: '',
+    });
+    await loadScores();
+    closeModal();
+    renderRecent();
+    renderLibrary();
+    renderTagFilters();
+    updateStats();
+    showToast('✅ 수정됐습니다');
+  } catch(e) { showToast('⚠️ 수정 실패: ' + e.message); }
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+function closeModalBg(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+async function deleteScore(id) {
+  if (!confirm('이 악보를 삭제하시겠습니까?')) return;
+  const score = scores.find(s => s.id === id);
+  try {
+    // Delete storage files
+    if (score?.filePath) await sbDeleteFile(BUCKET, score.filePath);
+    // Delete DB record (cascades to setlist_items)
+    await sbFetch(`scores?id=eq.${id}`, { method: 'DELETE', prefer: '' });
+    await loadScores();
+    closeModal();
+    renderRecent();
+    renderLibrary();
+    renderTagFilters();
+    updateStats();
+    showToast('🗑 삭제됐습니다');
+  } catch(e) { showToast('⚠️ 삭제 실패: ' + e.message); }
+}
+
+// ============================
+// DOWNLOAD
+// ============================
+function downloadScore(id) {
+  const score = scores.find(s => s.id === id);
+  if (!score?.filePath) { showToast('⚠️ 파일 데이터가 없습니다'); return; }
+  const url = getFileUrl(score.filePath);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = score.fileName || score.title;
+  a.target = '_blank';
+  a.click();
+  showToast(`⬇ ${score.fileName} 다운로드 시작`);
+}
+
+async function downloadAllSetlist() {
+  const sl = setlists.find(s => s.id === currentSlId);
+  if (!sl?.items.length) { showToast('❗ 다운로드할 악보가 없습니다'); return; }
+
+  const btn = document.getElementById('dlAllBtn');
+  const downloadable = sl.items
+    .map(it => scores.find(s => s.id === it.scoreId))
+    .filter(s => s?.filePath);
+
+  if (!downloadable.length) { showToast('⚠️ 다운로드 가능한 파일이 없습니다'); return; }
+
+  btn.disabled = true;
+  for (let i = 0; i < downloadable.length; i++) {
+    const score = downloadable[i];
+    const a = document.createElement('a');
+    a.href = getFileUrl(score.filePath);
+    a.download = score.fileName || score.title;
+    a.target = '_blank';
+    a.click();
+    await new Promise(r => setTimeout(r, 500));
+    btn.textContent = `⏳ ${i+1}/${downloadable.length}`;
+  }
+  btn.disabled = false;
+  btn.textContent = '⬇ Download All';
+  showToast(`✅ ${downloadable.length}개 다운로드 완료`);
+}
+
+// ============================
+// UTILS
+// ============================
+function updateStats() {
+  document.getElementById('stat-count').textContent = scores.length;
+  document.getElementById('stat-set').textContent = setlists.length;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============================
+// PASSWORD
+// ============================
+const TEAM_PASSWORD = '1225';
+
+function checkPassword() {
+  const val = document.getElementById('pwInput').value;
+  if (val === TEAM_PASSWORD) {
+    document.getElementById('pwScreen').style.display = 'none';
+    sessionStorage.setItem('wa_auth', '1');
+    init();
+  } else {
+    document.getElementById('pwError').textContent = '비밀번호가 틀렸습니다';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+    setTimeout(() => document.getElementById('pwError').textContent = '', 2000);
+  }
+}
+
+// ============================
+// SCORE VIEWER
+// ============================
+function openViewer(id) {
+  const score = scores.find(s => s.id === id);
+  if (!score?.filePath) { showToast('⚠️ 파일이 없습니다'); return; }
+
+  const url = getFileUrl(score.filePath);
+  document.getElementById('viewer-title').textContent = score.title;
+  document.getElementById('viewer-meta').textContent =
+    [score.key, score.bpm ? `♩${score.bpm}` : '', score.fileName].filter(Boolean).join(' · ');
+
+  const dlBtn = document.getElementById('viewer-dl-btn');
+  dlBtn.onclick = () => downloadScore(id);
+
+  const body = document.getElementById('viewer-body');
+  if (score.fileType === 'pdf') {
+    body.innerHTML = `<iframe src="${url}"></iframe>`;
+  } else {
+    body.innerHTML = `<img src="${url}" alt="${score.title}">`;
+  }
+
+  document.getElementById('viewerOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeViewer() {
+  document.getElementById('viewerOverlay').classList.remove('open');
+  document.getElementById('viewer-body').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+// ESC 키로 뷰어 닫기
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('viewerOverlay').classList.contains('open')) closeViewer();
+    else if (document.getElementById('modalOverlay').classList.contains('open')) closeModal();
+  }
+});
+async function init() {
+  showLoading(true);
+  try {
+    await loadScores();
+    renderRecent();
+    renderTagFilters();
+  } catch(e) {
+    showToast('⚠️ 초기화 실패: ' + e.message);
+  } finally {
+    showLoading(false);
+  }
+}
+
+function showLoading(show) {
+  let el = document.getElementById('loading-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading-overlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(26,18,8,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);';
+    el.innerHTML = '<div style="color:var(--brown-light);font-family:var(--serif);font-size:1.3rem;letter-spacing:2px;">Loading...</div>';
+    document.body.appendChild(el);
+  }
+  el.style.display = show ? 'flex' : 'none';
+}
+
+// 비밀번호 확인 후 진입 (세션 유지 - 탭 닫으면 다시 입력)
+if (sessionStorage.getItem('wa_auth') === '1') {
+  document.getElementById('pwScreen').style.display = 'none';
+  init();
+} else {
+  setTimeout(() => document.getElementById('pwInput').focus(), 100);
+}
+
+</script>
+</body>
+</html>
